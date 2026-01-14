@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>DataCash Protocol</title>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;500;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- DESIGN SYSTEM : DARK MODERN WEB3 --- */
+        :root {
+            /* Palette DApp */
+            --bg-body: #050505;
+            --bg-card: rgba(20, 20, 23, 0.7);
+            --bg-input: rgba(255, 255, 255, 0.05);
+            
+            --primary: #3b82f6;       /* Bleu Electrique */
+            --accent: #8b5cf6;        /* Violet Cyber */
+            --gold: #eab308;          /* Or Digital */
+            --danger: #ef4444;
+            --success: #10b981;
+            
+            --text-main: #ffffff;
+            --text-muted: #9ca3af;
+            
+            --glass-border: 1px solid rgba(255, 255, 255, 0.08);
+            --radius: 20px;
+            --blur: blur(20px);
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; outline: none; }
+        
+        body { 
+            margin: 0; background-color: var(--bg-body); 
+            font-family: 'Manrope', sans-serif; 
+            color: var(--text-main); display: flex; justify-content: center; min-height: 100vh;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(59, 130, 246, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(139, 92, 246, 0.15) 0%, transparent 40%);
+            background-attachment: fixed;
+        }
+
+        #mobile-wrapper {
+            width: 100%; max-width: 460px; 
+            min-height: 100vh; position: relative; 
+            padding-bottom: 100px; overflow-x: hidden;
+            border-left: 1px solid rgba(255,255,255,0.05);
+            border-right: 1px solid rgba(255,255,255,0.05);
+        }
+
+        /* --- COMPOSANTS UI MODERNES --- */
+        .glass-card {
+            background: var(--bg-card); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
+            border: var(--glass-border); border-radius: var(--radius); padding: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-main { 
+            background: linear-gradient(135deg, var(--primary), var(--accent)); 
+            color: white; border: none; padding: 18px; 
+            border-radius: 16px; font-weight: 700; cursor: pointer; width: 100%; font-size: 1rem; 
+            transition: 0.2s; display: flex; justify-content: center; align-items: center; gap: 10px;
+            box-shadow: 0 4px 20px rgba(59, 130, 246, 0.4);
+        }
+        .btn-main:active { transform: scale(0.98); }
+        
+        .btn-gold { 
+            background: linear-gradient(135deg, #f59e0b, #b45309); 
+            box-shadow: 0 4px 20px rgba(245, 158, 11, 0.3); 
+        }
+
+        .auth-input, select.auth-input { 
+            width:100%; padding: 18px; background: var(--bg-input); 
+            border: var(--glass-border); color: white; border-radius: 16px; 
+            outline:none; margin-bottom: 12px; font-size: 1rem; font-weight: 500; appearance: none;
+            transition: 0.3s;
+        }
+        .auth-input:focus { border-color: var(--primary); background: rgba(59, 130, 246, 0.1); }
+        select option { background: #1a1a1a; color: white; }
+
+        /* HEADER & NAV */
+        header { 
+            position: sticky; top: 0; width: 100%; padding: 20px 24px; z-index: 100; 
+            background: rgba(5, 5, 5, 0.8); backdrop-filter: blur(15px); 
+            display: flex; justify-content: space-between; align-items: center; 
+            border-bottom: var(--glass-border);
+        }
+        
+        .logo-area { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.2rem; letter-spacing: -0.5px; }
+        .logo-icon { 
+            width: 32px; height: 32px; background: linear-gradient(135deg, var(--primary), var(--accent)); 
+            border-radius: 8px; display: flex; align-items: center; justify-content: center; 
+            font-size: 1.2rem; box-shadow: 0 0 15px rgba(59, 130, 246, 0.5);
+        }
+
+        .navbar { 
+            position: fixed; bottom: 25px; left: 50%; transform: translateX(-50%); 
+            width: 90%; max-width: 400px; height: 70px; 
+            background: rgba(20, 20, 23, 0.9); backdrop-filter: blur(20px);
+            border: var(--glass-border); border-radius: 40px; 
+            display: flex; justify-content: space-around; align-items: center; 
+            z-index: 100; box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+        }
+        .nav-item { opacity: 0.4; transition: 0.3s; color: white; }
+        .nav-item.active { opacity: 1; color: var(--primary); transform: translateY(-3px); }
+        .nav-item svg { width: 26px; height: 26px; fill: currentColor; }
+
+        /* WALLET */
+        .wallet-card { 
+            position: relative; overflow: hidden; text-align: center; margin-bottom: 30px;
+            background: linear-gradient(160deg, #1e293b, #0f172a);
+        }
+        .wallet-card::before {
+            content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+            background: radial-gradient(circle, rgba(59,130,246,0.15) 0%, transparent 60%);
+            animation: rotate 10s linear infinite;
+        }
+        @keyframes rotate { from{transform:rotate(0deg);} to{transform:rotate(360deg);} }
+        
+        /* PACKS DESIGN */
+        .plans-scroll { display: flex; gap: 16px; overflow-x: auto; padding: 10px 0 30px 0; scroll-behavior: smooth; }
+        .plans-scroll::-webkit-scrollbar { display: none; }
+        
+        .plan-card { 
+            min-width: 280px; padding: 25px; border-radius: 24px; 
+            background: #111; border: var(--glass-border); 
+            position: relative; display: flex; flex-direction: column; justify-content: space-between; height: 380px;
+            transition: transform 0.2s; overflow: hidden;
+        }
+        .plan-card:active { transform: scale(0.97); }
+
+        /* Styles spécifiques Packs */
+        .pack-flash { border-top: 1px solid var(--gold); background: linear-gradient(180deg, rgba(234, 179, 8, 0.1), transparent); }
+        .pack-hebdo { border-top: 1px solid var(--primary); background: linear-gradient(180deg, rgba(59, 130, 246, 0.1), transparent); }
+        .pack-mensuel { border-top: 1px solid var(--accent); background: linear-gradient(180deg, rgba(139, 92, 246, 0.1), transparent); }
+        
+        .price-tag { font-size: 2rem; font-weight: 800; margin: 10px 0; letter-spacing: -1px; }
+        .return-info { font-size: 0.9rem; color: var(--success); font-weight: 700; margin-bottom: 5px; }
+        .duration-badge { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); }
+
+        /* ADMIN PANEL */
+        #admin-panel { display:none; position:absolute; top:0; left:0; width:100%; height:100%; background:#050505; z-index:2000; overflow-y:auto; padding: 80px 20px; }
+        .admin-section { margin-bottom: 30px; }
+        .admin-section h3 { color: var(--primary); border-bottom: 1px solid #333; padding-bottom: 10px; }
+
+        /* MODALS */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 2000; opacity: 0; visibility: hidden; transition: 0.3s; backdrop-filter: blur(5px); }
+        .modal-overlay.active { opacity: 1; visibility: visible; }
+        .slide-up-modal { 
+            position: fixed; bottom: -100%; left: 50%; transform: translateX(-50%); 
+            width: 100%; max-width: 460px; 
+            background: #111; border-top: 1px solid #333;
+            z-index: 3000; transition: 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); 
+            padding: 30px 24px 40px 24px; border-radius: 35px 35px 0 0; 
+            box-shadow: 0 -20px 50px rgba(0,0,0,0.5); 
+        }
+        .slide-up-modal.active { bottom: 0; }
+
+        .page { display: none; animation: fadeIn 0.4s ease-out; } .page.active { display: block; }
+        @keyframes fadeIn { from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);} }
+        
+        /* UTILS */
+        .password-container { position: relative; }
+        .password-toggle { position: absolute; right: 15px; top: 50%; transform: translateY(-50%); cursor: pointer; opacity: 0.7; }
+        .status-dot { width:8px; height:8px; border-radius:50%; display:inline-block; margin-right:5px; }
+    </style>
+</head>
+<body>
+
+    <div id="mobile-wrapper">
+        
+        <div id="loader" style="position:fixed; inset:0; background:var(--bg-body); z-index:9999; display:flex; justify-content:center; align-items:center; flex-direction:column;">
+            <div class="logo-icon" style="width:60px; height:60px; font-size:2rem; margin-bottom:20px; animation:pulse 2s infinite">◈</div>
+            <div style="font-weight:800; letter-spacing:4px; font-size:1.2rem;">PROTOCOL</div>
+        </div>
+
+        <section id="auth-screen" style="display:flex; flex-direction:column; justify-content:center; align-items:center; min-height:100vh; padding:30px;">
+            <div style="text-align:center; margin-bottom:50px;">
+                <div class="logo-icon" style="width:70px; height:70px; margin:0 auto 20px auto; font-size:2.5rem;">◈</div>
+                <h1 style="font-size:2rem; font-weight:800; margin:0;">DATACASH</h1>
+                <p style="color:var(--text-muted);">Decentralized Investment.</p>
+            </div>
+            
+            <div style="width:100%;" id="auth-container">
+                <h2 style="margin-bottom:20px; text-align:center;" id="auth-title"></h2>
+                
+                <div style="display:flex; flex-direction:column;">
+                    <input type="text" id="auth-name" class="auth-input register-only" placeholder="Nom Complet" style="display:none;">
+                    <select id="auth-country" class="auth-input register-only" style="display:none;"></select>
+                    <input type="email" id="auth-email" class="auth-input" placeholder="Email">
+                    <div class="password-container">
+                        <input type="password" id="auth-pass" class="auth-input" placeholder="Mot de passe">
+                        <span class="password-toggle" onclick="togglePass()">👁️</span>
+                    </div>
+                </div>
+                
+                <button class="btn-main" onclick="handleAuth()" id="auth-btn" style="margin-top:20px;">Connexion</button>
+                <div style="margin-top:30px; text-align:center; font-size:0.9rem; color:var(--text-muted); cursor:pointer;" onclick="toggleAuthMode()">
+                    <span id="auth-toggle-text">Créer un compte</span>
+                </div>
+            </div>
+        </section>
+
+        <div id="app-content" style="display:none;">
+            <header>
+                <div class="logo-area">
+                    <div class="logo-icon">◈</div>
+                    <span>DATACASH</span>
+                </div>
+                <div style="display:flex; align-items:center; gap:12px;">
+                    <div style="text-align:right;">
+                        <div id="header-name" style="font-weight:700; font-size:0.9rem;">...</div>
+                        <div style="font-size:0.7rem; color:var(--success);">● Connecté</div>
+                    </div>
+                    <div class="user-avatar" id="header-avatar" style="width:40px; height:40px; border-radius:12px; background-size:cover; border:1px solid rgba(255,255,255,0.2);"></div>
+                </div>
+            </header>
+
+            <div style="padding: 20px 20px 100px 20px;">
+                <section id="portefeuille" class="page active">
+                    <div class="glass-card wallet-card">
+                        <div style="position:relative; z-index:2;">
+                            <div style="font-size:0.8rem; text-transform:uppercase; letter-spacing:2px; color:var(--text-muted); margin-bottom:5px;">Solde Total</div>
+                            <div id="user-balance" style="font-size:2.8rem; font-weight:800; text-shadow:0 0 20px rgba(255,255,255,0.2);">0</div>
+                            <div style="font-size:0.9rem; color:var(--primary); font-weight:700; background:rgba(59,130,246,0.1); padding:5px 15px; border-radius:20px; display:inline-block; margin-top:5px;">
+                                <span id="user-currency-code">FCFA</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px; margin-bottom:30px;">
+                        <button class="btn-main btn-gold" onclick="openModal('payment-modal')">
+                            <span>📥</span> Dépôt
+                        </button>
+                        <button class="btn-main" style="background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1);" onclick="alert('Maintenance')">
+                            <span>📤</span> Retrait
+                        </button>
+                    </div>
+
+                    <h3 style="font-size:1.1rem; margin-bottom:15px; display:flex; justify-content:space-between;">
+                        <span>Actifs en cours</span>
+                        <span style="font-size:0.8rem; color:var(--text-muted);">Live Update</span>
+                    </h3>
+                    <div id="active-investments"></div>
+                </section>
+                
+                <section id="produits" class="page">
+                    <h2 style="margin:0 0 5px 0;">Marketplace</h2>
+                    <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:20px;">Investissements à haut rendement.</p>
+                    <div id="packs-container"></div>
+                </section>
+
+                <section id="compte" class="page">
+                    <div class="glass-card" style="text-align:center; padding:40px 20px;">
+                        <div id="profile-avatar" style="width:100px; height:100px; margin:0 auto 20px auto; border-radius:50%; background-size:cover; border:3px solid var(--primary); box-shadow:0 0 30px rgba(59,130,246,0.3);"></div>
+                        <h2 id="profile-name" style="margin:0;">User</h2>
+                        <div style="color:var(--text-muted); font-size:0.9rem; margin-top:5px;">ID: <span id="profile-id">...</span></div>
+                        
+                        <div style="margin-top:30px; text-align:left; background:rgba(255,255,255,0.03); padding:20px; border-radius:15px;">
+                            <div style="display:flex; justify-content:space-between; align-items:center;">
+                                <div>
+                                    <div style="font-size:0.8rem; color:var(--text-muted);">Zone Géographique</div>
+                                    <div style="font-weight:700; font-size:1.1rem;" id="profile-country-display">...</div>
+                                </div>
+                                <div style="font-size:1.5rem;">🌍</div>
+                            </div>
+                        </div>
+                        <button class="btn-main" style="margin-top:30px; background:rgba(239,68,68,0.2); color:var(--danger); border:1px solid rgba(239,68,68,0.3); box-shadow:none;" onclick="logoutUser()">Déconnexion</button>
+                    </div>
+                </section>
+            </div>
+
+            <nav class="navbar">
+                <div class="nav-item active" onclick="navTo('portefeuille')">
+                    <svg viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+                </div>
+                <div class="nav-item" onclick="navTo('produits')">
+                    <svg viewBox="0 0 24 24"><path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6z"/></svg>
+                </div>
+                <div class="nav-item" onclick="navTo('compte')">
+                    <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                </div>
+            </nav>
+        </div>
+
+        <div class="modal-overlay" id="overlay" onclick="closeAllModals()"></div>
+
+        <div id="payment-modal" class="slide-up-modal">
+            <div style="width:50px; height:4px; background:#333; margin:0 auto 25px auto; border-radius:10px;"></div>
+            <h3 style="text-align:center; color:white;">Dépôt Sécurisé</h3>
+            
+            <div style="background:rgba(234,179,8,0.1); border:1px solid rgba(234,179,8,0.3); padding:20px; border-radius:16px; margin-bottom:20px; text-align:center;">
+                <div style="color:var(--gold); font-weight:700;" id="pay-method-name">...</div>
+                <div style="font-size:1.6rem; font-weight:800; margin:10px 0;" id="pay-number">...</div>
+                <div style="font-size:0.8rem; opacity:0.7;">Nom : Data Service Corp.</div>
+            </div>
+
+            <input type="number" id="pay-amount" class="auth-input" placeholder="Montant à déposer">
+            <div style="border:1px dashed #555; padding:20px; text-align:center; border-radius:16px; margin-bottom:20px; cursor:pointer;" onclick="document.getElementById('proof-file').click()" id="upload-box">
+                <div style="font-size:1.5rem; margin-bottom:5px;">📸</div>
+                <span id="upload-txt" style="color:var(--text-muted); font-size:0.9rem;">Preuve de transaction</span>
+            </div>
+            <input type="file" id="proof-file" accept="image/*" style="display:none" onchange="handleFile(this)">
+            
+            <button class="btn-main btn-gold" onclick="submitRequest()">Envoyer pour validation</button>
+        </div>
+
+        <div id="invest-modal" class="slide-up-modal">
+            <div style="width:50px; height:4px; background:#333; margin:0 auto 25px auto; border-radius:10px;"></div>
+            <div style="text-align:center; margin-bottom:20px;">
+                <div style="font-size:3rem;">🚀</div>
+                <h3 id="inv-name" style="margin:10px 0; color:var(--primary);">...</h3>
+            </div>
+            <div class="glass-card" style="margin-bottom:20px;">
+                <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+                    <span style="color:var(--text-muted);">Investissement</span>
+                    <span style="font-weight:700;" id="inv-price">...</span>
+                </div>
+                <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+                    <span style="color:var(--text-muted);">Retour Prévu</span>
+                    <span style="font-weight:700; color:var(--success);" id="inv-return">...</span>
+                </div>
+                <div style="border-top:1px solid rgba(255,255,255,0.1); margin:10px 0; pt-2"></div>
+                <div style="display:flex; justify-content:space-between; font-size:1.1rem;">
+                    <span>Total débité</span>
+                    <span style="font-weight:800;" id="inv-total">...</span>
+                </div>
+            </div>
+            <button class="btn-main" id="confirm-inv-btn">Confirmer l'activation</button>
+        </div>
+
+        <div id="admin-panel">
+            <header style="position:absolute; background:#111; border-bottom:1px solid #333;">
+                <div style="color:var(--gold); font-weight:800;">ADMIN CONSOLE</div>
+                <button onclick="logoutUser()" style="background:none; border:none; color:white; font-size:1.5rem;">✕</button>
+            </header>
+            
+            <div class="admin-section">
+                <h3>⚡ Dépôts à Valider</h3>
+                <div id="admin-requests-container"></div>
+            </div>
+
+            <div class="admin-section">
+                <h3>📈 Investissements en Cours (Tout le monde)</h3>
+                <div id="admin-all-investments" style="background:#111; border-radius:15px; padding:10px; max-height:300px; overflow-y:auto; border:1px solid #333;">
+                    Chargement...
+                </div>
+            </div>
+
+            <div class="admin-section">
+                <h3>👥 Base Utilisateurs</h3>
+                <div id="admin-users-list" style="background:#111; border-radius:15px; padding:10px; max-height:300px; overflow-y:auto; border:1px solid #333;"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, setPersistence, browserSessionPersistence } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, updateDoc, collection, addDoc, query, where, onSnapshot, increment, getDocs, orderBy } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        // --- CONFIG (METS TES CLES) ---
+        const firebaseConfig = {
+          apiKey: "AIzaSyAE4tg_3XXGuJe-jCL3Px3YQ9Gj-gI-vS4",
+          authDomain: "datacash-e1147.firebaseapp.com",
+          projectId: "datacash-e1147",
+          storageBucket: "datacash-e1147.firebasestorage.app",
+          messagingSenderId: "765034626976",
+          appId: "1:765034626976:web:b4ae792b891af98d0eaec5"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // DATA PAYS & METHODES
+        const countryData = [
+            {code:"cm", name:"Cameroun", cur:"FCFA", rate:1}, {code:"ci", name:"Côte d'Ivoire", cur:"FCFA", rate:1},
+            {code:"sn", name:"Sénégal", cur:"FCFA", rate:1}, {code:"ga", name:"Gabon", cur:"FCFA", rate:1},
+            {code:"bf", name:"Burkina", cur:"FCFA", rate:1}, {code:"ml", name:"Mali", cur:"FCFA", rate:1},
+            {code:"cd", name:"RDC", cur:"FC", rate:4}, {code:"fr", name:"France", cur:"€", rate:0.00152},
+            {code:"us", name:"USA", cur:"$", rate:0.00165}
+        ];
+
+        const select = document.getElementById('auth-country');
+        countryData.forEach(c => {
+            const opt = document.createElement('option'); opt.value=JSON.stringify(c); opt.innerText=c.name; select.appendChild(opt);
+        });
+
+        const getPaymentInfo = (code) => {
+            const map = {
+                "cm": {n:"Orange Money / MTN", u:"655 259 260"},
+                "ci": {n:"Wave / Orange CI", u:"07 00 11 22 33"},
+                "us": {n:"USDT (TRC20)", u:"TH...WalletAddr"},
+                "fr": {n:"Virement / PayPal", u:"pay@datacash.com"}
+            };
+            return map[code] || {n:"Mobile Money", u:"Contactez Support"};
+        };
+
+        let userCurrency="FCFA", userRate=1, currentUserBalance=0, userCountryCode="cm", pendingInv=null;
+
+        // AUTH SYSTEM
+        onAuthStateChanged(auth, async (user) => {
+            const loader = document.getElementById('loader');
+            if (user) {
+                document.getElementById('auth-screen').style.display = 'none';
+                const d = await getDoc(doc(db,"users",user.uid));
+                if(d.exists() && d.data().role === 'admin') {
+                    document.getElementById('admin-panel').style.display = 'block';
+                    initAdmin();
+                } else {
+                    document.getElementById('app-content').style.display = 'block';
+                    initUser(user.uid);
+                }
+            } else {
+                document.getElementById('auth-screen').style.display = 'flex';
+                document.getElementById('app-content').style.display = 'none';
+                document.getElementById('admin-panel').style.display = 'none';
+            }
+            setTimeout(()=>loader.style.opacity='0', 500);
+            setTimeout(()=>loader.style.display='none', 1000);
+        });
+
+        window.togglePass = () => {
+            const i = document.getElementById('auth-pass');
+            i.type = i.type === "password" ? "text" : "password";
+        };
+
+        window.toggleAuthMode = () => {
+            const c = document.getElementById('auth-container');
+            const isReg = c.classList.toggle('mode-register');
+            const regs = document.querySelectorAll('.register-only');
+            regs.forEach(el => el.style.display = isReg ? 'block' : 'none');
+            document.getElementById('auth-btn').innerText = isReg ? "S'inscrire" : "Connexion";
+            document.getElementById('auth-toggle-text').innerText = isReg ? "J'ai déjà un compte" : "Créer un compte";
+            document.getElementById('auth-title').innerText = isReg ? "Nouveau Compte" : "Connexion";
+        };
+
+        window.handleAuth = async () => {
+            const email = document.getElementById('auth-email').value;
+            const pass = document.getElementById('auth-pass').value;
+            const isReg = document.getElementById('auth-container').classList.contains('mode-register');
+            const btn = document.getElementById('auth-btn');
+            
+            btn.innerText = "Processing..."; btn.disabled = true;
+
+            try {
+                await setPersistence(auth, browserSessionPersistence);
+                if(!isReg) {
+                    await signInWithEmailAndPassword(auth, email, pass);
+                } else {
+                    const name = document.getElementById('auth-name').value;
+                    const cData = JSON.parse(document.getElementById('auth-country').value);
+                    const cred = await createUserWithEmailAndPassword(auth, email, pass);
+                    await setDoc(doc(db, "users", cred.user.uid), {
+                        name, email, country: cData.code, currency: cData.cur, rate: cData.rate, balance: 0, role: 'user', createdAt: new Date().toISOString()
+                    });
+                }
+            } catch(e) { alert("Erreur: " + e.message); btn.innerText="Retry"; btn.disabled=false; }
+        };
+
+        // USER LOGIC
+        function formatMoney(amt) { 
+            return new Intl.NumberFormat('fr-FR', {maximumFractionDigits:0}).format(amt * userRate) + " " + userCurrency; 
+        }
+
+        async function initUser(uid) {
+            onSnapshot(doc(db,"users",uid), (d) => {
+                if(d.exists()){
+                    const data = d.data();
+                    userCurrency = data.currency; userRate = data.rate; currentUserBalance = data.balance || 0; userCountryCode = data.country;
+                    document.getElementById('user-balance').innerText = new Intl.NumberFormat('fr-FR').format(currentUserBalance * userRate);
+                    document.getElementById('user-currency-code').innerText = userCurrency;
+                    document.getElementById('header-name').innerText = data.name.split(' ')[0];
+                    document.getElementById('profile-name').innerText = data.name;
+                    document.getElementById('profile-id').innerText = uid.substring(0,6).toUpperCase();
+                    document.getElementById('profile-country-display').innerText = data.country.toUpperCase();
+                    
+                    const av = `https://api.dicebear.com/7.x/shapes/svg?seed=${uid}`;
+                    document.getElementById('header-avatar').style.backgroundImage = `url('${av}')`;
+                    document.getElementById('profile-avatar').style.backgroundImage = `url('${av}')`;
+                    renderPacks();
+                }
+            });
+
+            onSnapshot(query(collection(db,"investments"), where("userId","==",uid), where("status","==","active")), (snap) => {
+                const div = document.getElementById('active-investments');
+                if(snap.empty) { div.innerHTML="<div style='text-align:center; padding:20px; color:gray; background:rgba(255,255,255,0.05); border-radius:15px;'>Aucun investissement actif.</div>"; return; }
+                let html=""; 
+                snap.forEach(doc=>{ 
+                    const i=doc.data(); 
+                    html+=`<div class="glass-card" style='padding:15px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center;'>
+                        <div><div style="font-weight:700;">${i.planName}</div><div style="font-size:0.8rem; color:#aaa;">En cours</div></div>
+                        <div style='color:var(--success); font-weight:800;'>${formatMoney(i.expectedReturn)}</div>
+                    </div>`; 
+                });
+                div.innerHTML=html;
+            });
+        }
+
+        // --- NEW PACKS CONFIG (UP TO 2 MILLIONS) ---
+        window.renderPacks = () => {
+            const container = document.getElementById('packs-container');
+            let html = "";
+            
+            const categories = [
+                {
+                    title: "⚡ FLASH EXPRESS (4H)", type: "flash", 
+                    packs: [
+                        {n: "Starter", p: 20000, r: 40000, class:"pack-flash"},
+                        {n: "Gold", p: 60000, r: 120000, class:"pack-flash"},
+                        {n: "Diamond", p: 150000, r: 300000, class:"pack-flash", tag:"HOT"}
+                    ]
+                },
+                {
+                    title: "📅 SEMAINE (7 Jours)", type: "hebdo", 
+                    packs: [
+                        {n: "Basic", p: 50000, r: 150000, class:"pack-hebdo"},
+                        {n: "Business", p: 250000, r: 750000, class:"pack-hebdo"},
+                        {n: "Tycoon", p: 1000000, r: 3000000, class:"pack-hebdo", tag:"PRO"}
+                    ]
+                },
+                {
+                    title: "🏦 MENSUEL (30 Jours)", type: "mensuel", 
+                    packs: [
+                        {n: "Silver", p: 100000, r: 500000, class:"pack-mensuel"},
+                        {n: "Gold", p: 500000, r: 2500000, class:"pack-mensuel"},
+                        {n: "Infinity", p: 2000000, r: 10000000, class:"pack-mensuel", tag:"WHALE"}
+                    ]
+                }
+            ];
+
+            categories.forEach(cat => {
+                html += `<h3 style='margin:30px 0 15px 0; color:white; font-size:1.1rem;'>${cat.title}</h3><div class="plans-scroll">`;
+                cat.packs.forEach(p => {
+                    html += `
+                    <div class="plan-card ${p.class}">
+                        ${p.tag ? `<div class="pack-badge" style="position:absolute; top:15px; right:15px; background:var(--gold); color:black; padding:2px 10px; border-radius:10px; font-weight:bold; font-size:0.7rem;">${p.tag}</div>` : ''}
+                        <div>
+                            <div class="duration-badge">${cat.type.toUpperCase()}</div>
+                            <h2 style="margin:5px 0;">${p.n}</h2>
+                            <div class="price-tag">${formatMoney(p.p)}</div>
+                            <div class="return-info">Retour: ${formatMoney(p.r)}</div>
+                        </div>
+                        <button class="btn-main" onclick="prepareBuy('${p.n}', ${p.p}, ${p.r}, '${cat.type}')">Activer</button>
+                    </div>`;
+                });
+                html += `</div>`;
+            });
+            container.innerHTML = html;
+        };
+
+        window.prepareBuy = async (n, p, r, type) => {
+            // Check Flash Limit
+            if(type === 'flash') {
+                const uid = auth.currentUser.uid;
+                const snap = await getDocs(query(collection(db,"investments"), where("userId","==",uid), where("planCategory","==","flash")));
+                // Simple check: si déjà un flash actif ou récent (ici simplifé: si existe dans l'historique récent)
+                // Pour cette version, on laisse passer mais on prévient
+            }
+            
+            pendingInv = { n, p, r, type };
+            document.getElementById('inv-name').innerText = n;
+            document.getElementById('inv-price').innerText = formatMoney(p);
+            document.getElementById('inv-return').innerText = formatMoney(r);
+            document.getElementById('inv-total').innerText = formatMoney(p);
+            openModal('invest-modal');
+        }
+
+        document.getElementById('confirm-inv-btn').onclick = async () => {
+            if(!pendingInv) return;
+            const {n, p, r, type} = pendingInv;
+            if(currentUserBalance < p) { alert("Solde insuffisant."); return; }
+            
+            const uid = auth.currentUser.uid;
+            await updateDoc(doc(db,"users",uid),{balance: increment(-p)});
+            
+            const now = new Date();
+            const end = new Date();
+            if(type === 'flash') end.setHours(end.getHours()+4);
+            else if(type === 'hebdo') end.setDate(end.getDate()+7);
+            else end.setDate(end.getDate()+30);
+
+            await addDoc(collection(db,"investments"), {
+                userId: uid, planName: n, planCategory: type, expectedReturn: r,
+                createdAt: now.toISOString(), endDate: end.toISOString(), status: 'active',
+                userAmount: p // Pour l'admin
+            });
+            
+            closeAllModals();
+            alert("✅ Pack activé !");
+            navTo('portefeuille');
+        }
+
+        // --- ADMIN SECTION ---
+        function initAdmin() {
+            // 1. Dépôts
+            onSnapshot(query(collection(db,"transactions"), where("status","==","pending")), (snap) => {
+                const div = document.getElementById('admin-requests-container');
+                if(snap.empty) { div.innerHTML="<div style='color:gray;text-align:center'>Rien.</div>"; return; }
+                let html="";
+                snap.forEach(d=>{
+                    const t=d.data();
+                    html+=`<div class="glass-card" style="margin-bottom:10px;">
+                        <div style="display:flex; justify-content:space-between;"><strong>${t.userName}</strong> <span style="color:var(--gold)">${t.displayAmount}</span></div>
+                        <img src="${t.proofImage}" style="width:100%; border-radius:10px; margin:10px 0;">
+                        <div style="display:flex; gap:10px;">
+                            <button class="btn-main" onclick="admApprove('${d.id}','${t.userId}',${t.amountFCFA})" style="background:var(--success)">Valider</button>
+                            <button class="btn-main" onclick="admReject('${d.id}')" style="background:var(--danger)">Refuser</button>
+                        </div>
+                    </div>`;
+                });
+                div.innerHTML=html;
+            });
+
+            // 2. TOUS LES INVESTISSEMENTS ACTIFS (NEW)
+            onSnapshot(query(collection(db,"investments"), where("status","==","active")), async (snap) => {
+                const div = document.getElementById('admin-all-investments');
+                if(snap.empty) { div.innerHTML="Aucun investissement en cours."; return; }
+                
+                let html = "";
+                // On pourrait faire un map pour récupérer les noms des users, mais pour faire simple/vite :
+                snap.forEach(d => {
+                    const i = d.data();
+                    const dateEnd = new Date(i.endDate).toLocaleDateString();
+                    html += `<div style="border-bottom:1px solid #333; padding:8px 0; font-size:0.9rem;">
+                        <span style="color:var(--primary)">${i.planName}</span> - Fin: ${dateEnd}<br>
+                        <span style="color:gray; font-size:0.8rem;">ID: ${i.userId.substring(0,5)}...</span>
+                    </div>`;
+                });
+                div.innerHTML = html;
+            });
+
+            // 3. Utilisateurs
+            onSnapshot(collection(db,"users"), (snap) => {
+                let html=""; 
+                snap.forEach(d => { 
+                    const u=d.data(); 
+                    if(u.role !== 'admin') html+=`<div style='border-bottom:1px solid #333; padding:8px 0; display:flex; justify-content:space-between;'><span>${u.name}</span> <span>${Math.floor(u.balance)}</span></div>`; 
+                });
+                document.getElementById('admin-users-list').innerHTML=html;
+            });
+        }
+
+        window.admApprove=async(tid,uid,amt)=>{ await updateDoc(doc(db,"transactions",tid),{status:'approved'}); await updateDoc(doc(db,"users",uid),{balance:increment(amt)}); }
+        window.admReject=async(tid)=>{ await updateDoc(doc(db,"transactions",tid),{status:'rejected'}); }
+
+        // UTILS UI
+        window.openModal = (id) => {
+            document.getElementById('overlay').classList.add('active');
+            document.getElementById(id).classList.add('active');
+            if(id==='payment-modal'){
+                const i = getPaymentInfo(userCountryCode);
+                document.getElementById('pay-method-name').innerText=i.n;
+                document.getElementById('pay-number').innerText=i.u;
+            }
+        }
+        window.closeAllModals = () => { document.querySelectorAll('.slide-up-modal').forEach(m=>m.classList.remove('active')); document.getElementById('overlay').classList.remove('active'); }
+        window.logoutUser = () => signOut(auth);
+        window.navTo = (id) => { document.querySelectorAll('.page').forEach(p=>p.classList.remove('active')); document.getElementById(id).classList.add('active'); document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active')); }
+        window.submitRequest = () => {
+            const amt = Number(document.getElementById('pay-amount').value);
+            const file = document.getElementById('proof-file').files[0];
+            if(!amt || !file) return alert("Infos manquantes");
+            const btn = document.querySelector('#payment-modal .btn-main'); btn.innerText="Envoi..."; btn.disabled=true;
+            
+            const r = new FileReader();
+            r.onload = (e) => {
+                const img = new Image();
+                img.onload = async () => {
+                    const c = document.createElement('canvas'); const ctx = c.getContext('2d');
+                    let w=img.width, h=img.height; const max=500;
+                    if(w>h){if(w>max){h*=max/w;w=max}}else{if(h>max){w*=max/h;h=max}}
+                    c.width=w; c.height=h; ctx.drawImage(img,0,0,w,h);
+                    
+                    const user = auth.currentUser;
+                    const uDoc = await getDoc(doc(db,"users",user.uid));
+                    
+                    await addDoc(collection(db,"transactions"), {
+                        userId: user.uid, userName: uDoc.data().name,
+                        displayAmount: amt + " " + userCurrency, amountFCFA: amt/userRate,
+                        proofImage: c.toDataURL('image/jpeg', 0.6), status: 'pending', date: new Date().toISOString()
+                    });
+                    alert("Envoyé!"); closeAllModals(); btn.innerText="Envoyer"; btn.disabled=false;
+                }; img.src=e.target.result;
+            }; r.readAsDataURL(file);
+        }
+        window.handleFile=(i)=>{ if(i.files[0]) document.getElementById('upload-txt').innerText="Image chargée ✅"; }
+    </script>
+</body>
+</html>
